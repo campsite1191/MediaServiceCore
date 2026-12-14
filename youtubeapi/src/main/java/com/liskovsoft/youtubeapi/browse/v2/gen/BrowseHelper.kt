@@ -251,8 +251,14 @@ private fun ReelResult.getPlayerHeader(): ReelPlayerHeaderRenderer? = overlay?.r
 internal fun ReelResult.getVideoId(): String? = getWatchEndpoint()?.videoId
 internal fun ReelResult.getTitle(): String? = getPlayerHeader()?.reelTitleOnClickCommand?.getTitle() ?: getVideoInfo()?.getTitle()
 // The relative upload time (e.g. "6 hours ago") rather than the day alone (e.g. "Apr 27, 2023")
-internal fun ReelResult.getSubtitle(): CharSequence? = getPlayerHeader()?.reelTitleOnClickCommand?.getSubtitle() ?:
-    YouTubeHelper.createInfo(getVideoInfo()?.getChannelName(), getVideoInfo()?.getViews(), getUploadDate() ?: getVideoInfo()?.getPublishDate())
+internal fun ReelResult.getSubtitle(): CharSequence? {
+    val videoInfo = getVideoInfo()
+    val composed = YouTubeHelper.createInfo(videoInfo?.getChannelName(), videoInfo?.getViews(),
+        getUploadDate() ?: videoInfo?.getPublishDate())
+
+    // The composed channel/views/date line (as on normal cards); the click command's subtitle (views only) is the fallback
+    return composed?.takeIf { it.isNotBlank() } ?: getPlayerHeader()?.reelTitleOnClickCommand?.getSubtitle()
+}
 private fun ReelResult.getVideoInfo(): EngagementPanel? = engagementPanels?.firstNotNullOfOrNull { if (it?.getTitle() != null) it else null }
 private fun ReelResult.getChannelName(): String? = getPlayerHeader()?.channelTitleText?.getText()
 private fun ReelResult.getUploadDate(): String? = getPlayerHeader()?.timestampText?.getText()
