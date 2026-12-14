@@ -86,8 +86,7 @@ public class MediaServiceData {
      * The watched videos of Home and Subscriptions, which the watched quick toggle turns off and on
      */
     public static final int CONTENT_WATCHED_ALL = CONTENT_WATCHED_HOME | CONTENT_WATCHED_SUBSCRIPTIONS;
-    public static final int CONTENT_HIDDEN_DEFAULT = CONTENT_SHORTS_SUBSCRIPTIONS | CONTENT_SHORTS_HISTORY | CONTENT_SHORTS_NEWS
-            | CONTENT_UPCOMING_HOME;
+    public static final int CONTENT_HIDDEN_DEFAULT = CONTENT_MIXES | CONTENT_STATIONS;
     private static MediaServiceData sInstance;
     private String mScreenId;
     private String mDeviceId;
