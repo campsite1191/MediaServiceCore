@@ -24,10 +24,6 @@ import java.util.List;
 public final class YouTubeHelper {
     public static final String TEXT_DELIM = "•";
     public static final String TEXT_DELIM_ALT = "·";
-    /**
-     * NOTE: Optimal thumbnail index is 3. Lower values cause black borders around images on Chromecast and Sony.
-     */
-    public static final int OPTIMAL_RES_THUMBNAIL_INDEX = 3;
     //private static final int SHORTS_LEN_MS = 61_000;
     private static final int SHORTS_LEN_MS = 90_000;
     private static final int SHORTS_LEN_MAX_MS = 3 * 60_000;
@@ -39,18 +35,13 @@ public final class YouTubeHelper {
      * Find optimal thumbnail for tv screen<br/>
      * For Kotlin counterpart see: {@link com.liskovsoft.youtubeapi.common.models.gen.CommonHelperKt#getOptimalResThumbnailUrl(ThumbnailItem)}
      */
-    public static String findOptimalResThumbnailUrl(List<Thumbnail> thumbnails) {
-        if (thumbnails == null) {
+    public static String findOptimalResThumbnailUrl(final List<Thumbnail> thumbnails) {
+        if (thumbnails == null || thumbnails.isEmpty()) {
             return null;
         }
 
-        int size = thumbnails.size();
-
-        if (size == 0) {
-            return null;
-        }
-
-        return thumbnails.get(size > OPTIMAL_RES_THUMBNAIL_INDEX ? OPTIMAL_RES_THUMBNAIL_INDEX : size - 1).getUrl();
+        // The largest available: maxresdefault when the server lists it, else the best it has (sddefault and below)
+        return thumbnails.get(thumbnails.size() - 1).getUrl();
     }
 
     /**

@@ -45,7 +45,7 @@ internal fun LiveChatEmoji.getText() = if (isCustomEmoji == true) "" else emojiI
 /**
  * Find optimal thumbnail for tv screen
  */
-internal fun ThumbnailItem.getOptimalResThumbnailUrl() = (thumbnails ?: sources)?.getOrElse(YouTubeHelper.OPTIMAL_RES_THUMBNAIL_INDEX) { (thumbnails ?: sources)?.lastOrNull() } ?.getUrl()
+internal fun ThumbnailItem.getOptimalResThumbnailUrl() = (thumbnails ?: sources)?.lastOrNull()?.getUrl()
 internal fun ThumbnailItem.getHighResThumbnailUrl() = (thumbnails ?: sources)?.lastOrNull()?.getUrl()
 /**
  * Taller than wide, as the thumbnails of shorts are (e.g. 405x720): the first thumbnail with its size. Null when none has it.<br/>
