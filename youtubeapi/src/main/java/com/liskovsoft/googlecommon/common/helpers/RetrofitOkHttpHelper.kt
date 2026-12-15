@@ -5,10 +5,12 @@ import com.google.net.cronet.okhttptransport.CronetInterceptor
 import com.liskovsoft.sharedutils.cronet.CronetManager
 import com.liskovsoft.sharedutils.mylogger.Log
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager
+import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.common.helpers.AppConstants
 import com.liskovsoft.youtubeapi.app.AppService
 import okhttp3.Headers
 import okhttp3.HttpUrl
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.Collections
@@ -33,6 +35,10 @@ internal object RetrofitOkHttpHelper {
 
     @JvmStatic
     val client: OkHttpClient by lazy { createClient() }
+
+    @Volatile
+    private var cronet: Interceptor? = null
+    private val cronetLock = Any()
 
     @JvmStatic
     var disableCompression: Boolean = false
@@ -128,7 +134,7 @@ internal object RetrofitOkHttpHelper {
         // Each /next as it went (see NextExchanges)
         builder.eventListenerFactory(NextExchanges.eventListenerFactory(base.eventListenerFactory))
         addCommonHeaders(builder)
-        //addCronetInterceptor(builder)
+        addCronetInterceptor(builder)
         return builder.build()
     }
 
@@ -233,10 +239,28 @@ internal object RetrofitOkHttpHelper {
         }
     }
 
+    /**
+     * The engine is made on the first request's thread: the app's first prefs make this client on the main thread, and making the
+     * engine loads its native library (see CronetManager#warmUp).
+     */
     private fun addCronetInterceptor(builder: OkHttpClient.Builder) {
-        val engine = CronetManager.getEngine(AppService.instance().context)
-        if (engine != null) {
-            builder.addInterceptor(CronetInterceptor.newBuilder(engine).build())
+        builder.addInterceptor { chain ->
+            val interceptor = cronetInterceptor()
+            interceptor?.intercept(chain) ?: chain.proceed(chain.request())
+        }
+    }
+
+    private fun cronetInterceptor(): Interceptor? {
+        cronet?.let { return it }
+
+        synchronized(cronetLock) {
+            cronet?.let { return it }
+
+            // Not AppService's context: the service builds this client while it's being made, so asking for it here makes it again
+            val context = GlobalPreferences.context() ?: return null
+            val engine = CronetManager.getEngine(context) ?: return null
+
+            return CronetInterceptor.newBuilder(engine).build().also { cronet = it }
         }
     }
 }

@@ -74,7 +74,7 @@ dependencies {
     implementation 'com.jayway.jsonpath:json-path:' + jsonPathVersion
 
     implementation 'com.google.net.cronet:cronet-okhttp:' + cronetOkHttpVersion
-    implementation 'org.chromium.net:cronet-api:' + cronetApiVersion
+    implementation 'org.chromium.net:cronet:' + cronetApiVersion
 
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
