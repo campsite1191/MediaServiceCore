@@ -115,7 +115,8 @@ public class YouTubeStoryParser {
     }
 
     public class Storyboard {
-        private static final int MIN_WIDTH = 4;
+        // Lowest column count of a level worth using: 3 admits the sharper 320x180 level (3x3 sheets) over 160x90 (10x10)
+        private static final int MIN_WIDTH = 3;
         private static final String INDEX_VAR = "$L";
         private static final String IMG_NAME_VAR = "$N";
         private static final String IMG_NUM_VAR = "$M";

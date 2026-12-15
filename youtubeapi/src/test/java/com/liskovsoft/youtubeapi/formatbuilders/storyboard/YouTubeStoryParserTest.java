@@ -1,5 +1,6 @@
 package com.liskovsoft.youtubeapi.formatbuilders.storyboard;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -29,6 +30,16 @@ public class YouTubeStoryParserTest {
 
         assertNotNull("Has group size", storyboard.getGroupSize());
         assertTrue("Has group duration", storyboard.getGroupDurationMS() > 0);
+    }
+
+    @Test
+    public void testSharperLevelIsChosen() {
+        // The 320x180 level comes on 3x3 sheets: chosen over the wider-counted 160x90 one for its larger cells
+        String spec = REGULAR_VIDEO_SB + "|320#180#9#3#3#2000#M$M#ys1sharper";
+        YouTubeStoryParser.Storyboard storyboard = YouTubeStoryParser.from(spec).extractStory();
+
+        assertEquals(320, storyboard.getGroupSize().getWidth());
+        assertTrue(storyboard.getGroupUrl(0).contains("storyboard3_L3"));
     }
 
     @Test
